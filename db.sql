@@ -1,4 +1,8 @@
-USE db_inventario;
+CREATE DATABASE IF NOT EXISTS db_inventario2
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE db_inventario2;
 
 -- 1. Inventario. Cada equipo tiene un codigo institucional unico.
 CREATE TABLE Equipo (
