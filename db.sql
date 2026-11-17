@@ -1,52 +1,85 @@
+CREATE DATABASE IF NOT EXISTS control_prestamos_corregido
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE control_prestamos_corregido;
 
-CREATE DATABASE IF NOT EXISTS control_prestamos;
-USE control_prestamos;
-
--- TABLA 1: EQUIPO
+-- 1. Inventario. Cada equipo tiene un codigo institucional unico.
 CREATE TABLE Equipo (
-    id_equipo INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    id_inventario VARCHAR(30) UNIQUE,
-    descripcion VARCHAR(255),
-    categoria VARCHAR(80),
-    marca VARCHAR(80),
-    modelo VARCHAR(80),
-    estado VARCHAR(20)
+  id_equipo INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_inventario VARCHAR(30) NOT NULL,
+  descripcion VARCHAR(255) NOT NULL,
+  categoria VARCHAR(80) NOT NULL,
+  marca VARCHAR(80) NOT NULL,
+  modelo VARCHAR(80) NOT NULL,
+  condicion VARCHAR(30) NOT NULL DEFAULT 'bueno',       --Se debe especificar en qué condicion esta el producto
+  estado VARCHAR(20) NOT NULL DEFAULT 'disponible',     --Igual, especificar en qué estado esta el producto
+  PRIMARY KEY (id_equipo),
+  UNIQUE KEY uq_equipo_inventario (id_inventario),
+  CONSTRAINT chk_equipo_condicion
+    CHECK (condicion IN ('bueno', 'regular', 'danado')),
+  CONSTRAINT chk_equipo_estado
+    CHECK (estado IN ('disponible', 'prestado', 'mantenimiento', 'baja'))
 ) ENGINE=InnoDB;
 
--- TABLA 2: SOLICITANTE
+-- 2. Solicitantes. id_solicitante es su numero institucional o de empleado.
 CREATE TABLE Solicitante (
-    id_solicitante VARCHAR(30) PRIMARY KEY,
-    nombre VARCHAR(120),
-    departamento VARCHAR(100)
+  id_solicitante VARCHAR(30) NOT NULL,
+  nombre VARCHAR(120) NOT NULL,
+  departamento VARCHAR(100) NOT NULL,
+  PRIMARY KEY (id_solicitante)
 ) ENGINE=InnoDB;
 
--- TABLA 3: USUARIO
+-- 3. Personal que opera o consulta la aplicacion.
 CREATE TABLE Usuario (
-    id_usuario INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(120),
-    rol VARCHAR(20)
+  id_usuario INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(120) NOT NULL,
+  usuario_login VARCHAR(80) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  rol VARCHAR(20) NOT NULL,
+  activo BOOLEAN NOT NULL DEFAULT TRUE,   -- 1 si esta activo --0 si esta desactivado
+  PRIMARY KEY (id_usuario),
+  UNIQUE KEY uq_usuario_login (usuario_login),
+  CONSTRAINT chk_usuario_rol
+    CHECK (rol IN ('administrador', 'consulta'))
 ) ENGINE=InnoDB;
 
--- TABLA 4: HISTORIAL DE PRESTAMOS Y DEVOLUCIONES
+--4. Tabla Historial_Prestamo_Devolucion
 CREATE TABLE Historial_Prestamo_Devolucion (
-    id_historial INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    id_equipo INT UNSIGNED,
-    id_solicitante VARCHAR(30),
-    id_usuario INT UNSIGNED,
-    id_prestamo INT UNSIGNED,
-    id_devolucion INT UNSIGNED,
-    fecha_prestamo DATETIME,
-    fecha_prev_dev DATETIME,
-    fecha_devolucion DATETIME,
-    condicion_prestamo VARCHAR(30),
-    condicion_devolucion VARCHAR(30),
-
-    FOREIGN KEY (id_equipo)
-        REFERENCES Equipo(id_equipo),
-
-    FOREIGN KEY (id_solicitante)
-        REFERENCES Solicitante(id_solicitante),
-
-    FOREIGN KEY (id_usuario)
-        REFERENCES Usuario(id_usuario)
+  id_historial INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_equipo INT UNSIGNED NOT NULL,
+  id_solicitante VARCHAR(30) NOT NULL,
+  id_usuario INT UNSIGNED NOT NULL,
+  id_usuario_recepcion INT UNSIGNED NULL,
+  fecha_prestamo DATETIME NOT NULL,    --Fecha cuando lo voy a prestar
+  fecha_prev_dev DATETIME NOT NULL,    --Fecha en la que pienso devolverlo
+  fecha_devolucion DATETIME NULL,      --Fecha REAL cuando lo voy a devolver si o si
+  condicion_prestamo VARCHAR(30) NOT NULL,    --Condición en la que se presta el producto
+  condicion_devolucion VARCHAR(30) NULL,      --Condición en que se devuelve el producto.
+  PRIMARY KEY (id_historial),
+  KEY idx_historial_equipo (id_equipo),
+  KEY idx_historial_solicitante (id_solicitante),
+  KEY idx_historial_usuario (id_usuario),
+  KEY idx_historial_usuario_recepcion (id_usuario_recepcion),
+  CONSTRAINT fk_historial_equipo
+    FOREIGN KEY (id_equipo) REFERENCES Equipo(id_equipo),
+  CONSTRAINT fk_historial_solicitante
+    FOREIGN KEY (id_solicitante) REFERENCES Solicitante(id_solicitante),
+  CONSTRAINT fk_historial_usuario
+    FOREIGN KEY (id_usuario) REFERENCES Usuario(id_usuario),
+  CONSTRAINT fk_historial_usuario_recepcion
+    FOREIGN KEY (id_usuario_recepcion) REFERENCES Usuario(id_usuario),
+  CONSTRAINT chk_historial_fechas
+    CHECK (fecha_prev_dev >= fecha_prestamo),
+  CONSTRAINT chk_historial_devolucion_fecha
+    CHECK (fecha_devolucion IS NULL OR fecha_devolucion >= fecha_prestamo),
+  CONSTRAINT chk_historial_condicion_prestamo
+    CHECK (condicion_prestamo IN ('bueno', 'regular', 'danado')),
+  CONSTRAINT chk_historial_condicion_devolucion
+    CHECK (condicion_devolucion IS NULL OR condicion_devolucion IN ('bueno', 'regular', 'danado')),
+  CONSTRAINT chk_historial_devolucion_completa
+    CHECK (
+      (fecha_devolucion IS NULL AND condicion_devolucion IS NULL AND id_usuario_recepcion IS NULL)
+      OR
+      (fecha_devolucion IS NOT NULL AND condicion_devolucion IS NOT NULL AND id_usuario_recepcion IS NOT NULL)
+    )
 ) ENGINE=InnoDB;
