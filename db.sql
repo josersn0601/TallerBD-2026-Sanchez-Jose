@@ -1,7 +1,4 @@
-CREATE DATABASE IF NOT EXISTS control_prestamos_corregido
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-USE control_prestamos_corregido;
+USE db_inventario;
 
 -- 1. Inventario. Cada equipo tiene un codigo institucional unico.
 CREATE TABLE Equipo (
@@ -11,8 +8,8 @@ CREATE TABLE Equipo (
   categoria VARCHAR(80) NOT NULL,
   marca VARCHAR(80) NOT NULL,
   modelo VARCHAR(80) NOT NULL,
-  condicion VARCHAR(30) NOT NULL DEFAULT 'bueno',       --Se debe especificar en qué condicion esta el producto
-  estado VARCHAR(20) NOT NULL DEFAULT 'disponible',     --Igual, especificar en qué estado esta el producto
+  condicion VARCHAR(30) NOT NULL DEFAULT 'bueno',
+  estado VARCHAR(20) NOT NULL DEFAULT 'disponible',
   PRIMARY KEY (id_equipo),
   UNIQUE KEY uq_equipo_inventario (id_inventario),
   CONSTRAINT chk_equipo_condicion
@@ -36,25 +33,25 @@ CREATE TABLE Usuario (
   usuario_login VARCHAR(80) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   rol VARCHAR(20) NOT NULL,
-  activo BOOLEAN NOT NULL DEFAULT TRUE,   -- 1 si esta activo --0 si esta desactivado
+  activo BOOLEAN NOT NULL DEFAULT TRUE, -- 1 = activo, 0 = desactivado
   PRIMARY KEY (id_usuario),
   UNIQUE KEY uq_usuario_login (usuario_login),
   CONSTRAINT chk_usuario_rol
     CHECK (rol IN ('administrador', 'consulta'))
 ) ENGINE=InnoDB;
 
---4. Tabla Historial_Prestamo_Devolucion
+-- 4. Historial de prestamos y devoluciones.
 CREATE TABLE Historial_Prestamo_Devolucion (
   id_historial INT UNSIGNED NOT NULL AUTO_INCREMENT,
   id_equipo INT UNSIGNED NOT NULL,
   id_solicitante VARCHAR(30) NOT NULL,
   id_usuario INT UNSIGNED NOT NULL,
   id_usuario_recepcion INT UNSIGNED NULL,
-  fecha_prestamo DATETIME NOT NULL,    --Fecha cuando lo voy a prestar
-  fecha_prev_dev DATETIME NOT NULL,    --Fecha en la que pienso devolverlo
-  fecha_devolucion DATETIME NULL,      --Fecha REAL cuando lo voy a devolver si o si
-  condicion_prestamo VARCHAR(30) NOT NULL,    --Condición en la que se presta el producto
-  condicion_devolucion VARCHAR(30) NULL,      --Condición en que se devuelve el producto.
+  fecha_prestamo DATETIME NOT NULL, -- Fecha real de entrega del equipo
+  fecha_prev_dev DATETIME NOT NULL, -- Fecha prevista de devolucion
+  fecha_devolucion DATETIME NULL, -- Fecha real de devolucion
+  condicion_prestamo VARCHAR(30) NOT NULL, -- Condicion al prestar el equipo
+  condicion_devolucion VARCHAR(30) NULL, -- Condicion al devolver el equipo
   PRIMARY KEY (id_historial),
   KEY idx_historial_equipo (id_equipo),
   KEY idx_historial_solicitante (id_solicitante),

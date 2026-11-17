@@ -1,150 +1,138 @@
 # TallerBD-2026-Sanchez-Jose
 
-## Proyecto Integrador - Taller de Base de Datos
+## Proyecto Integrador — Taller de Bases de Datos
 
-**Nombre del proyecto:** Sistema de Control de Préstamos de Equipo Tecnológico
+**Proyecto:** Sistema de Control de Préstamos de Equipo Tecnológico  
+**Etapa:** Primera entrega — Diseño de la base de datos (DDL)  
+**Base de datos de la máquina virtual oficial:** `db_inventario`
 
-**Base de datos:** `control_prestamos_corregido`
+## 1. Descripción
 
-**Etapa del proyecto:** Primera entrega - Diseño y estructura de la base de datos (DDL).
+Este proyecto tiene como finalidad desarrollar una aplicación web para administrar el inventario, los préstamos y las devoluciones de equipos tecnológicos de una institución. El sistema busca identificar cada equipo por su código de inventario, relacionar los préstamos con sus solicitantes y conservar el historial de movimientos.
 
-## 1. Descripción del proyecto
+En esta primera etapa se presenta el diseño relacional y el script SQL para crear las tablas, claves e integridad básica de la base de datos.
 
-El proyecto consiste en desarrollar una aplicación web para administrar los préstamos y devoluciones de equipos tecnológicos pertenecientes a una institución educativa.
+## 2. Tecnologías previstas
 
-El sistema permitirá llevar un registro de los equipos, solicitantes y usuarios, así como conservar el historial de préstamos y devoluciones realizados.
-
-Su objetivo principal es mejorar el control del inventario, identificar los equipos disponibles, prevenir préstamos duplicados y mantener la integridad de la información.
-
-## 2. Tecnologías utilizadas
-
-Para el desarrollo del proyecto se utilizarán las siguientes tecnologías:
-
-- **Sistema operativo:** Debian 13 (Linux).
+- **Sistema operativo del servidor:** Debian 13 (Linux).
 - **Servidor web:** Apache.
-- **Lenguaje de programación:** PHP 8.4.
-- **Base de datos:** MariaDB 11.8.6.
-- **Interfaz web:** HTML y CSS.
-- **JavaScript:** para funciones interactivas cuando sea necesario.
+- **Lenguaje del aplicativo:** PHP 8.4.
+- **Gestor de bases de datos:** MariaDB 11.8.6.
+- **Interfaz:** HTML, CSS y JavaScript cuando sea necesario.
 - **Control de versiones:** Git y GitHub.
 
-## 3. Modelo de base de datos
+En esta entrega se incluye el script DDL; el aplicativo web se desarrollará en etapas posteriores.
 
-La base de datos está diseñada con cuatro tablas principales, relacionadas mediante claves primarias y foráneas.
+## 3. Estructura de la base de datos
 
-### 3.1. Equipo
+El archivo [`db.sql`](db.sql) define cuatro tablas:
 
-Almacena la información de los equipos tecnológicos registrados en el inventario de la institución.
+### Equipo
 
-Sus campos son:
+Registra los equipos tecnológicos y sus características:
 
-- `id_equipo`: identificador único del equipo.
-- `id_inventario`: código de inventario institucional.
-- `descripcion`: descripción del equipo.
-- `categoria`: categoría a la que pertenece.
-- `marca`: fabricante del equipo.
-- `modelo`: modelo del dispositivo.
-- `condicion`: condición física actual.
-- `estado`: disponibilidad del equipo.
+- `id_equipo`: clave primaria autonumérica.
+- `id_inventario`: identificación institucional única.
+- `descripcion`, `categoria`, `marca`, `modelo`: información descriptiva del equipo.
+- `condicion`: `bueno`, `regular` o `danado`.
+- `estado`: `disponible`, `prestado`, `mantenimiento` o `baja`.
 
-Los estados contemplados son `disponible`, `prestado`, `mantenimiento` y `baja`.
+### Solicitante
 
-### 3.2. Solicitante
+Registra a las personas que solicitan equipos:
 
-Almacena la información de las personas que solicitan equipos tecnológicos.
-
-Sus campos son:
-
-- `id_solicitante`: número institucional o de empleado.
-- `nombre`: nombre completo del solicitante.
-- `departamento`: departamento o área institucional.
-
-Un solicitante puede realizar múltiples préstamos a lo largo del tiempo.
-
-### 3.3. Usuario
-
-Registra la información del personal autorizado para utilizar la aplicación.
-
-Sus campos son:
-
-- `id_usuario`: identificador único.
+- `id_solicitante`: clave primaria; número institucional o de empleado.
 - `nombre`: nombre completo.
-- `usuario_login`: nombre de usuario para iniciar sesión.
-- `password_hash`: hash de la contraseña.
-- `rol`: nivel de acceso dentro de la aplicación.
-- `activo`: indica si la cuenta está habilitada.
+- `departamento`: área a la que pertenece.
 
-Los roles contemplados para la aplicación son `administrador` y `consulta`.
+### Usuario
 
-### 3.4. Historial_Prestamo_Devolucion
+Registra al personal que utilizará la aplicación:
 
-Almacena los registros de los préstamos de equipos y sus correspondientes devoluciones.
+- `id_usuario`: clave primaria autonumérica.
+- `nombre`: nombre completo.
+- `usuario_login`: nombre de acceso único.
+- `password_hash`: espacio para almacenar un hash de contraseña, no la contraseña en texto plano.
+- `rol`: `administrador` o `consulta` (rol previsto para la aplicación).
+- `activo`: indicador de cuenta activa o desactivada.
 
-Sus campos son:
+Los roles de esta tabla no sustituyen los roles y privilegios de MariaDB que solicita el proyecto completo.
 
-- `id_historial`: identificador único del movimiento.
+### Historial_Prestamo_Devolucion
+
+Conserva cada préstamo y su eventual devolución:
+
+- `id_historial`: clave primaria autonumérica.
 - `id_equipo`: equipo prestado.
-- `id_solicitante`: persona que solicita el equipo.
-- `id_usuario`: usuario encargado de registrar el préstamo.
-- `id_usuario_recepcion`: usuario encargado de recibir la devolución.
-- `fecha_prestamo`: fecha y hora del préstamo.
+- `id_solicitante`: persona que recibe el equipo.
+- `id_usuario`: usuario que registra el préstamo.
+- `id_usuario_recepcion`: usuario que registra la recepción, opcional mientras no haya devolución.
+- `fecha_prestamo`: fecha y hora de entrega.
 - `fecha_prev_dev`: fecha prevista de devolución.
-- `fecha_devolucion`: fecha real de devolución.
-- `condicion_prestamo`: condición física del equipo al prestarlo.
-- `condicion_devolucion`: condición física del equipo al devolverlo.
+- `fecha_devolucion`: fecha real de devolución, inicialmente opcional.
+- `condicion_prestamo`: condición del equipo al entregarlo.
+- `condicion_devolucion`: condición al recibirlo, inicialmente opcional.
 
-Cada registro representa un préstamo y su eventual devolución. Los campos relacionados con la devolución permiten valores `NULL` mientras el préstamo permanezca activo.
+Cada fila representa un préstamo individual. Al completar la devolución se pueden actualizar los datos correspondientes sin eliminar el registro histórico.
 
-## 4. Relaciones entre tablas
+## 4. Relaciones e integridad
 
-La base de datos establece las siguientes relaciones:
+Las relaciones son de **uno a muchos (1:N)** desde `Equipo`, `Solicitante` y `Usuario` hacia `Historial_Prestamo_Devolucion`. La tabla de historial contiene cuatro claves foráneas: una hacia `Equipo`, una hacia `Solicitante` y dos hacia `Usuario` (entrega y recepción).
 
-- **Equipo → Historial_Prestamo_Devolucion:** relación uno a muchos (1:N).
-- **Solicitante → Historial_Prestamo_Devolucion:** relación uno a muchos (1:N).
-- **Usuario → Historial_Prestamo_Devolucion:** relación uno a muchos (1:N), mediante el usuario que registra el préstamo.
-- **Usuario → Historial_Prestamo_Devolucion:** relación uno a muchos (1:N), mediante el usuario que recibe la devolución.
+El diseño utiliza:
 
-Las relaciones se implementan mediante claves foráneas para mantener la integridad referencial.
+- `PRIMARY KEY` para identificar cada registro.
+- `FOREIGN KEY` para mantener referencias válidas entre tablas.
+- `NOT NULL` en los datos obligatorios y `NULL` en los datos de devolución aún no registrados.
+- `UNIQUE KEY` para evitar códigos de inventario y nombres de acceso repetidos.
+- `CHECK` para limitar condiciones, estados y roles, validar el orden de las fechas y exigir que la información de una devolución se complete conjuntamente.
+- `DEFAULT` y `AUTO_INCREMENT` para valores predeterminados e identificadores.
+- Índices sobre las columnas relacionadas del historial para facilitar búsquedas y relaciones.
+- `ENGINE=InnoDB` para soportar claves foráneas y transacciones.
 
-## 5. Restricciones de la base de datos
+Estas restricciones no impiden por sí solas que dos usuarios presten simultáneamente el mismo equipo. Esa regla se implementará con transacciones, control de estado y bloqueo de registros.
 
-Para garantizar la integridad de los registros se utilizan las siguientes restricciones:
+## 5. Ejecución del script
 
-- `PRIMARY KEY`: identifica de manera única cada registro.
-- `FOREIGN KEY`: establece relaciones entre las tablas.
-- `NOT NULL`: define los campos obligatorios.
-- `NULL`: permite valores no registrados en campos opcionales.
-- `UNIQUE`: evita duplicar números de inventario y nombres de usuario.
-- `CHECK`: controla los estados, condiciones físicas, roles y fechas permitidos.
-- `DEFAULT`: establece valores predeterminados.
-- `AUTO_INCREMENT`: genera identificadores numéricos automáticamente.
+En la máquina virtual oficial, la base `db_inventario` ya está creada y el usuario de MariaDB proporcionado para las prácticas tiene permisos asignados sobre ella. Por ello, el script **utiliza** esa base y no intenta crear otra.
 
-También se incluyen restricciones para validar las fechas de los préstamos y evitar que una devolución se registre con información incompleta.
+1. Copiar `db.sql` a una ruta accesible de la máquina virtual, por ejemplo `/home/usradmin/db.sql`.
+2. Abrir MariaDB con el usuario autorizado (sin escribir la contraseña directamente en el comando):
 
-## 6. Archivo SQL
+   ```bash
+   mariadb -u usrdb-01 -p
+   ```
 
-El archivo `db.sql` contiene las instrucciones DDL necesarias para crear la base de datos, las cuatro tablas, sus claves primarias, claves foráneas, índices y restricciones.
+3. Desde el cliente MariaDB, ejecutar:
 
-El script está diseñado para ejecutarse en MariaDB 11.8.6 utilizando el motor de almacenamiento `InnoDB`.
+   ```sql
+   SOURCE /home/usradmin/db.sql;
+   ```
 
-## 7. Alcance de la primera entrega
+4. Comprobar las tablas:
 
-Esta primera etapa comprende el diseño y la estructura inicial de la base de datos relacional.
+   ```sql
+   USE db_inventario;
+   SHOW TABLES;
+   ```
 
-Incluye:
+   Deben aparecer `Equipo`, `Solicitante`, `Usuario` y `Historial_Prestamo_Devolucion`.
 
-- Definición de las cuatro tablas.
-- Identificación de claves primarias y foráneas.
-- Establecimiento de relaciones entre tablas.
-- Definición de tipos de datos.
-- Incorporación de restricciones de integridad.
-- Elaboración del script SQL.
-- Documentación del modelo de datos.
+5. Para revisar las relaciones y restricciones:
 
-Las funciones de registro de préstamos, devoluciones, consultas, transacciones y control de permisos se desarrollarán en las siguientes etapas del proyecto.
+   ```sql
+   SHOW CREATE TABLE Historial_Prestamo_Devolucion\G
+   ```
 
-## 8. Estado del proyecto
+**Importante:** ejecutar el script sobre una base donde ya existan estas tablas producirá errores de “tabla existente”. Está preparado para su ejecución inicial en `db_inventario` sin esas cuatro tablas. Antes de limpiar o reemplazar tablas, se debe revisar si contienen información que deba conservarse.
 
-**Primera entrega: diseño y estructura DDL de la base de datos.**
+## 6. Alcance de la primera entrega
 
-La estructura inicial está definida para servir como base del desarrollo de la aplicación web de control de préstamos de equipo tecnológico.
+La entrega contiene el diseño y creación de las cuatro tablas, sus relaciones, índices y restricciones de integridad. Se verificó la creación de las cuatro tablas en MariaDB 11.8.6 dentro de la máquina virtual de práctica.
+
+Para las siguientes etapas quedan pendientes la aplicación web, operaciones de préstamos y devoluciones con transacciones, consultas de seguimiento, control de acceso, los dos roles propios de MariaDB, procedimiento almacenado, función, trigger y documentación de uso e instalación final.
+
+## 7. Archivos del repositorio
+
+- **`db.sql`**: script de creación de la estructura de la base de datos.
+- **`README.md`**: descripción del proyecto y guía básica de ejecución del DDL.
