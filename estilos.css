@@ -1,0 +1,137 @@
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: white;
+    color: black;
+}
+
+/* Encabezado */
+.header {
+    background-color: #000;
+    color: white;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 5%;
+}
+
+.nav__titulo {
+    font-size: 22px;
+    margin: 0;
+}
+
+/* Enlaces */
+.nav__list {
+    display: flex;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav__list a {
+    color: white;
+    text-decoration: none;
+}
+
+/* Menu para celulares */
+.nav__input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.nav__label {
+    display: none;
+    cursor: pointer;
+}
+
+.nav__label span {
+    display: block;
+    width: 30px;
+    height: 3px;
+    background-color: white;
+    margin: 5px;
+}
+
+/* Contenido */
+main {
+    padding: 25px 5%;
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 768px) {
+
+    .nav__label {
+        display: block;
+        position: relative;
+        z-index: 2;
+    }
+
+    .nav__list {
+        position: fixed;
+        inset: 0;
+        display: none;
+        place-content: center;
+        gap: 2rem;
+        text-align: center;
+        padding: 1.5rem 5%;
+        background-color: #000;
+    }
+
+    .nav__input:checked ~ .nav__list {
+        display: grid;
+    }
+
+    .nav__list a {
+        font-size: 20px;
+    }
+}
+
+
+
+/* ESTILOS PARA EQUIPOS.PHP */
+
+form {
+    max-width: 500px;
+}
+
+form label {
+    display: block;
+    margin-top: 12px;
+}
+
+form input, form select {
+    display: block;
+    width: 100%;
+    padding: 6px;
+    margin-top: 5px;
+}
+
+button {
+    margin-top: 10px;
+    padding: 7px;
+    background-color: #e0e0e0;
+    border: 1px solid black;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid black;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #ddd;
+}
