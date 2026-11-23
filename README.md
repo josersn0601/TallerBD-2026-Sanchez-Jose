@@ -136,3 +136,7 @@ Para las siguientes etapas quedan pendientes la aplicación web, operaciones de 
 
 - **`db.sql`**: script de creación de la estructura de la base de datos.
 - **`README.md`**: descripción del proyecto y guía básica de ejecución del DDL.
+
+## Configuración del entorno
+
+Repositorio recuperado y configurado en Windows 11.
