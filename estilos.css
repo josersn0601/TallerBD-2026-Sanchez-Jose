@@ -17,6 +17,8 @@ body {
     align-items: center;
     justify-content: space-between;
     padding: 1.5rem 5%;
+    flex-wrap: wrap;       /* si el menu no cabe, baja a otra linea */
+    gap: 1rem;
 }
 
 .nav__titulo {
@@ -28,6 +30,8 @@ body {
 .nav__list {
     display: flex;
     gap: 2rem;
+    flex-wrap: wrap;       /* los enlaces pasan a otra linea en pantallas medianas */
+    row-gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -95,7 +99,7 @@ main {
 
 
 
-/* ESTILOS PARA EQUIPOS.PHP */
+/* Formularios, botones y tablas */
 
 form {
     max-width: 500px;
@@ -111,6 +115,7 @@ form input, form select {
     width: 100%;
     padding: 6px;
     margin-top: 5px;
+    box-sizing: border-box;
 }
 
 button {
@@ -134,4 +139,37 @@ th, td {
 
 th {
     background-color: #ddd;
+}
+
+/* Contenedor de tablas: evita que una tabla ancha
+   haga que toda la pagina se desplace hacia los lados. */
+.tabla-contenedor {
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+.tabla-contenedor table {
+    margin-top: 0;
+}
+
+/* Mensajes que mostrara PHP despues de guardar */
+.mensaje-ok,
+.mensaje-error {
+    padding: 10px;
+    margin: 15px 0;
+    max-width: 500px;
+    border: 1px solid black;
+}
+
+.mensaje-ok {
+    background-color: #e6f4e6;
+}
+
+.mensaje-error {
+    background-color: #fbe3e3;
+}
+
+/* Formularios pequenos de los botones de cada fila (Editar, Dar de baja) */
+.form-accion {
+    display: inline;
 }

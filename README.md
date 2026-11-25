@@ -2,141 +2,166 @@
 
 ## Proyecto Integrador — Taller de Bases de Datos
 
-**Proyecto:** Sistema de Control de Préstamos de Equipo Tecnológico  
-**Etapa:** Primera entrega — Diseño de la base de datos (DDL)  
-**Base de datos de la máquina virtual oficial:** `db_inventario`
+**Proyecto:** Sistema de Control de Préstamos de Equipo Tecnológico
+**Avance:** Integración de PHP con MariaDB (27 de noviembre de 2026)
+**Base de datos en la máquina virtual oficial:** `db_inventario`
+
+---
 
 ## 1. Descripción
 
-Este proyecto tiene como finalidad desarrollar una aplicación web para administrar el inventario, los préstamos y las devoluciones de equipos tecnológicos de una institución. El sistema busca identificar cada equipo por su código de inventario, relacionar los préstamos con sus solicitantes y conservar el historial de movimientos.
+Aplicación web para administrar el inventario, los préstamos y las devoluciones de los equipos tecnológicos de una institución.
 
-En esta primera etapa se presenta el diseño relacional y el script SQL para crear las tablas, claves e integridad básica de la base de datos.
+Cada equipo se identifica por su código de inventario. Cada préstamo queda ligado al equipo, a la persona que lo solicita y al usuario que lo registra. Al devolver el equipo se completa el mismo registro, así que el historial nunca se pierde.
 
-## 2. Tecnologías previstas
+## 2. Tecnologías utilizadas
 
-- **Sistema operativo del servidor:** Debian 13 (Linux).
-- **Servidor web:** Apache.
-- **Lenguaje del aplicativo:** PHP 8.4.
-- **Gestor de bases de datos:** MariaDB 11.8.6.
-- **Interfaz:** HTML, CSS y JavaScript cuando sea necesario.
-- **Control de versiones:** Git y GitHub.
+| Componente | Tecnología |
+|---|---|
+| Sistema operativo del servidor | Debian 13 (Linux) |
+| Servidor web | Apache |
+| Lenguaje | PHP 8.4, con la extensión `mysqli` |
+| Gestor de bases de datos | MariaDB 11.8 |
+| Interfaz | HTML y CSS, más una línea de JavaScript (`confirm()`) para confirmar acciones |
+| Control de versiones | Git y GitHub |
 
-En esta entrega se incluye el script DDL; el aplicativo web se desarrollará en etapas posteriores.
+No se utilizan frameworks ni bibliotecas externas.
 
-## 3. Estructura de la base de datos
+## 3. Módulos implementados
 
-El archivo [`db.sql`](db.sql) define cuatro tablas:
+| Página | Qué permite hacer |
+|---|---|
+| `index.php` | Página de inicio con enlaces a los módulos |
+| `equipos.php` | Registrar, consultar y editar equipos, y **darlos de baja** (cambia el estado a `baja`; no se borran) |
+| `solicitantes.php` | Registrar, consultar y editar solicitantes. El número institucional no se puede modificar |
+| `usuarios.php` | Registrar usuarios (con contraseña cifrada), editarlos, cambiar su contraseña y activarlos o desactivarlos |
+| `prestamos.php` | Registrar préstamos de equipos disponibles y consultar todos los préstamos con su estado |
+| `devoluciones.php` | Registrar la devolución de préstamos pendientes o vencidos, y consultar las devoluciones |
+| `historial.php` | Consultar los **préstamos vencidos** y el **historial** completo, filtrado por equipo o por solicitante |
+
+Archivos de apoyo:
+
+| Archivo | Función |
+|---|---|
+| `encabezado.php` | Menú de navegación compartido por todas las páginas |
+| `conexion.php` | Abre la conexión con MariaDB (`mysqli`) usando los datos de `config.php` |
+| `funciones.php` | Funciones comunes: `leer_texto()`, `convertir_fecha()` y `leer_ahora()` |
+| `config.php` | Datos de conexión de la máquina virtual oficial (servidor, base, usuario y contraseña de MariaDB). **Se incluye en el repositorio** para la evaluación |
+| `config.ejemplo.php` | Plantilla para instalar el sistema en otro servidor, **sin contraseñas reales** |
+| `estilos.css` | Estilos sencillos, incluido el menú para celulares |
+| `db.sql` | Script que crea las cuatro tablas |
+
+## 4. Estructura de la base de datos
+
+El archivo [`db.sql`](db.sql) crea cuatro tablas con `ENGINE=InnoDB` y `utf8mb4`.
 
 ### Equipo
 
-Registra los equipos tecnológicos y sus características:
-
-- `id_equipo`: clave primaria autonumérica.
-- `id_inventario`: identificación institucional única.
-- `descripcion`, `categoria`, `marca`, `modelo`: información descriptiva del equipo.
+- `id_equipo`: clave primaria autonumérica (identificador interno).
+- `id_inventario`: código institucional, **único**.
+- `descripcion`, `categoria`, `marca`, `modelo`.
 - `condicion`: `bueno`, `regular` o `danado`.
-- `estado`: `disponible`, `prestado`, `mantenimiento` o `baja`.
+- `estado`: `disponible`, `prestado`, `mantenimiento` o `baja`. Su valor inicial es `disponible`.
 
 ### Solicitante
 
-Registra a las personas que solicitan equipos:
-
-- `id_solicitante`: clave primaria; número institucional o de empleado.
-- `nombre`: nombre completo.
-- `departamento`: área a la que pertenece.
+- `id_solicitante`: clave primaria (número institucional o de empleado).
+- `nombre` y `departamento`.
 
 ### Usuario
 
-Registra al personal que utilizará la aplicación:
-
 - `id_usuario`: clave primaria autonumérica.
-- `nombre`: nombre completo.
-- `usuario_login`: nombre de acceso único.
-- `password_hash`: espacio para almacenar un hash de contraseña, no la contraseña en texto plano.
-- `rol`: `administrador` o `consulta` (rol previsto para la aplicación).
-- `activo`: indicador de cuenta activa o desactivada.
-
-Los roles de esta tabla no sustituyen los roles y privilegios de MariaDB que solicita el proyecto completo.
+- `nombre` y `usuario_login` (este último es **único**).
+- `password_hash`: el *hash* de la contraseña (nunca la contraseña).
+- `rol`: `administrador` o `consulta`.
+- `activo`: 1 = activo, 0 = desactivado.
 
 ### Historial_Prestamo_Devolucion
 
-Conserva cada préstamo y su eventual devolución:
+Cada fila es **un préstamo**. Al devolver el equipo, se completa esa misma fila.
 
-- `id_historial`: clave primaria autonumérica.
-- `id_equipo`: equipo prestado.
-- `id_solicitante`: persona que recibe el equipo.
-- `id_usuario`: usuario que registra el préstamo.
-- `id_usuario_recepcion`: usuario que registra la recepción, opcional mientras no haya devolución.
-- `fecha_prestamo`: fecha y hora de entrega.
-- `fecha_prev_dev`: fecha prevista de devolución.
-- `fecha_devolucion`: fecha real de devolución, inicialmente opcional.
-- `condicion_prestamo`: condición del equipo al entregarlo.
-- `condicion_devolucion`: condición al recibirlo, inicialmente opcional.
+- `id_historial`: clave primaria autonumérica (es el **folio**).
+- `id_equipo`, `id_solicitante`, `id_usuario`: equipo, solicitante y usuario que entregó.
+- `fecha_prestamo`, `fecha_prev_dev`, `condicion_prestamo`: datos del préstamo.
+- `fecha_devolucion`, `condicion_devolucion`, `id_usuario_recepcion`: datos de la devolución. Valen `NULL` mientras el equipo no se devuelve.
 
-Cada fila representa un préstamo individual. Al completar la devolución se pueden actualizar los datos correspondientes sin eliminar el registro histórico.
+### Relaciones e integridad
 
-## 4. Relaciones e integridad
+- Relaciones **1:N** desde `Equipo`, `Solicitante` y `Usuario` hacia el historial. Hay cuatro claves foráneas, dos de ellas hacia `Usuario` (quien entrega y quien recibe).
+- `CHECK` para condiciones, estados, roles y orden de las fechas. También exige que los tres datos de la devolución se registren juntos.
+- `UNIQUE` para códigos de inventario y nombres de usuario.
+- Como las claves foráneas no tienen `ON DELETE`, MariaDB **impide borrar** registros que ya tienen historial. Por eso el sistema nunca borra: da de baja o desactiva.
 
-Las relaciones son de **uno a muchos (1:N)** desde `Equipo`, `Solicitante` y `Usuario` hacia `Historial_Prestamo_Devolucion`. La tabla de historial contiene cuatro claves foráneas: una hacia `Equipo`, una hacia `Solicitante` y dos hacia `Usuario` (entrega y recepción).
+## 5. Funcionamiento general
 
-El diseño utiliza:
+### Patrón de cada página
 
-- `PRIMARY KEY` para identificar cada registro.
-- `FOREIGN KEY` para mantener referencias válidas entre tablas.
-- `NOT NULL` en los datos obligatorios y `NULL` en los datos de devolución aún no registrados.
-- `UNIQUE KEY` para evitar códigos de inventario y nombres de acceso repetidos.
-- `CHECK` para limitar condiciones, estados y roles, validar el orden de las fechas y exigir que la información de una devolución se complete conjuntamente.
-- `DEFAULT` y `AUTO_INCREMENT` para valores predeterminados e identificadores.
-- Índices sobre las columnas relacionadas del historial para facilitar búsquedas y relaciones.
-- `ENGINE=InnoDB` para soportar claves foráneas y transacciones.
+1. `require 'conexion.php'` abre la conexión.
+2. Si llegó un formulario (POST), PHP lee los datos, los **valida** y ejecuta una **consulta preparada** (`prepare` + `bind_param`).
+3. Después de guardar, la página **redirige** a sí misma con un código de mensaje (patrón POST → Redirect → GET). Así, si se presiona F5, el registro no se duplica.
+4. Se consultan los datos (`SELECT`) y se dibujan con un ciclo `while`. Todo texto que viene de la base se muestra con `htmlspecialchars()`.
 
-Estas restricciones no impiden por sí solas que dos usuarios presten simultáneamente el mismo equipo. Esa regla se implementará con transacciones, control de estado y bloqueo de registros.
+### Reglas importantes
 
-## 5. Ejecución del script
+- **Préstamos sin duplicados:** el préstamo se registra dentro de una **transacción**. Primero se bloquea el equipo con `SELECT ... FOR UPDATE` y se comprueba que esté `disponible` y que no tenga un préstamo activo. Después se guarda el préstamo y el equipo pasa a `prestado`. Si dos personas prestan el mismo equipo al mismo tiempo, la segunda espera y luego recibe un error.
+- **Devoluciones:** también dentro de una transacción. Se completa la fila del préstamo (fecha, condición y usuario que recibe) y el equipo vuelve a `disponible`, o pasa a **`mantenimiento`** si se devolvió `danado`. Un préstamo no se puede devolver dos veces.
+- **Estados de un préstamo:** se calculan en MariaDB con `CASE`.
+  - **Devuelto:** tiene `fecha_devolucion`.
+  - **Vencido:** no se ha devuelto y su `fecha_prev_dev` ya pasó.
+  - **Pendiente:** en los demás casos.
+- **Un solo reloj:** en el servidor, PHP está en UTC y MariaDB en hora de México. Por eso todas las fechas y horas "actuales" se toman de `NOW()` de MariaDB.
+- **Contraseñas:** se guardan con `password_hash()`. Ninguna consulta de la interfaz lee el hash.
+- **Último administrador:** no se puede desactivar ni quitar el rol al último administrador activo.
+- **Validación en el servidor:** todo lo que llega del navegador se valida en PHP (campos obligatorios, longitudes según `db.sql`, listas de valores permitidos y fechas). Las restricciones del HTML (`required`, `readonly`, `max`) son solo una ayuda para el usuario.
 
-En la máquina virtual oficial, la base `db_inventario` ya está creada y el usuario de MariaDB proporcionado para las prácticas tiene permisos asignados sobre ella. Por ello, el script **utiliza** esa base y no intenta crear otra.
+## 6. Instalación y ejecución
 
-1. Copiar `db.sql` a una ruta accesible de la máquina virtual, por ejemplo `/home/usradmin/db.sql`.
-2. Abrir MariaDB con el usuario autorizado (sin escribir la contraseña directamente en el comando):
+### 6.1 Crear las tablas
+
+En la máquina virtual oficial, la base `db_inventario` ya existe, y el usuario de MariaDB tiene permisos sobre ella. `db.sql` **no crea ni selecciona** ninguna base: se ejecuta sobre la base que se indique.
+
+```bash
+mariadb -u usrdb-01 -p db_inventario < db.sql
+```
+
+La contraseña se escribe cuando aparece `Enter password:`, nunca dentro del comando.
+
+Para comprobar el resultado:
+
+```bash
+mariadb -u usrdb-01 -p db_inventario -e "SHOW TABLES;"
+```
+
+Deben aparecer `Equipo`, `Historial_Prestamo_Devolucion`, `Solicitante` y `Usuario`.
+
+> Si las tablas ya existen, el script se detiene con el error "Table already exists" y no borra nada. No lo vuelvas a ejecutar sobre una base que ya tiene datos.
+
+### 6.2 Configurar la conexión
+
+- **En la máquina virtual oficial:** no hay que hacer nada. `config.php` ya contiene la conexión (`localhost`, `db_inventario`, `usrdb-01` y su contraseña).
+- **En otro servidor:** editar las 4 variables de `config.php` con los datos de ese servidor. También se puede partir de `config.ejemplo.php`, copiándolo con el nombre `config.php`.
+
+### 6.3 Publicar los archivos
+
+1. Con FileZilla, subir los archivos `.php` y `estilos.css` a la carpeta del proyecto en el servidor (`/control-equipos`).
+2. Revisar la sintaxis en Debian, dentro de esa carpeta:
 
    ```bash
-   mariadb -u usrdb-01 -p
+   for f in *.php; do php -l "$f"; done
    ```
 
-3. Desde el cliente MariaDB, ejecutar:
+3. Abrir en el navegador `http://<IP-del-servidor>/control-equipos/`.
 
-   ```sql
-   SOURCE /home/usradmin/db.sql;
-   ```
+### 6.4 Orden recomendado para el primer uso
 
-4. Comprobar las tablas:
+1. Registrar al menos un **usuario administrador** (`usuarios.php`).
+2. Registrar **equipos** y **solicitantes**.
+3. Registrar un **préstamo**.
+4. Registrar su **devolución**.
+5. Consultar el **historial**.
 
-   ```sql
-   USE db_inventario;
-   SHOW TABLES;
-   ```
+## 7. Limitaciones conocidas y pendientes
 
-   Deben aparecer `Equipo`, `Solicitante`, `Usuario` y `Historial_Prestamo_Devolucion`.
-
-5. Para revisar las relaciones y restricciones:
-
-   ```sql
-   SHOW CREATE TABLE Historial_Prestamo_Devolucion\G
-   ```
-
-**Importante:** ejecutar el script sobre una base donde ya existan estas tablas producirá errores de “tabla existente”. Está preparado para su ejecución inicial en `db_inventario` sin esas cuatro tablas. Antes de limpiar o reemplazar tablas, se debe revisar si contienen información que deba conservarse.
-
-## 6. Alcance de la primera entrega
-
-La entrega contiene el diseño y creación de las cuatro tablas, sus relaciones, índices y restricciones de integridad. Se verificó la creación de las cuatro tablas en MariaDB 11.8.6 dentro de la máquina virtual de práctica.
-
-Para las siguientes etapas quedan pendientes la aplicación web, operaciones de préstamos y devoluciones con transacciones, consultas de seguimiento, control de acceso, los dos roles propios de MariaDB, procedimiento almacenado, función, trigger y documentación de uso e instalación final.
-
-## 7. Archivos del repositorio
-
-- **`db.sql`**: script de creación de la estructura de la base de datos.
-- **`README.md`**: descripción del proyecto y guía básica de ejecución del DDL.
-
-## Configuración del entorno
-
-Repositorio recuperado y configurado en Windows 11.
+- Todavía **no hay inicio de sesión**: cualquier persona que abra la página puede usarla. Los roles (`administrador` / `consulta`) ya se guardan, para usarlos cuando se agregue el login con `password_verify()`.
+- Cuando un formulario tiene un error, los datos escritos se pierden al redirigir, y hay que volver a escribirlos.
+- Pendientes para etapas posteriores del proyecto: control de acceso, los dos roles propios de MariaDB, un procedimiento almacenado, una función y un trigger.

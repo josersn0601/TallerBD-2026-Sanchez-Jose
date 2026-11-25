@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,30 +8,7 @@
 </head>
 <body>
 
-    <header class="header">
-        <nav class="nav">
-
-            <h1 class="nav__titulo">Control de Equipos</h1>
-
-            <input type="checkbox" id="menu" class="nav__input">
-
-            <label for="menu" class="nav__label">
-                <span></span>
-                <span></span>
-                <span></span>
-            </label>
-
-            <ul class="nav__list">
-                <li><a href="index.php">Inicio</a></li>
-                <li><a href="equipos.php">Equipos</a></li>
-                <li><a href="solicitantes.php">Solicitantes</a></li>
-                <li><a href="prestamos.php">Préstamos</a></li>
-                <li><a href="devoluciones.php">Devoluciones</a></li>
-                <li><a href="usuarios.php">Usuarios</a></li>
-            </ul>
-
-        </nav>
-    </header>
+    <?php require 'encabezado.php'; ?>
 
     <main>
         <h2>Inicio</h2>
@@ -43,17 +19,18 @@
 
         <p>
             Este sistema permite registrar equipos, solicitantes,
-            préstamos y devoluciones.
+            préstamos y devoluciones, y conserva el historial de cada préstamo.
         </p>
 
         <h3>Funciones del sistema</h3>
 
         <ul>
-            <li>Consultar y registrar equipos.</li>
-            <li>Registrar solicitantes.</li>
-            <li>Realizar préstamos.</li>
-            <li>Registrar devoluciones.</li>
-            <li>Consultar el historial.</li>
+            <li><a href="equipos.php">Equipos</a>: registrar, consultar, editar y dar de baja equipos.</li>
+            <li><a href="solicitantes.php">Solicitantes</a>: registrar, consultar y editar solicitantes.</li>
+            <li><a href="prestamos.php">Préstamos</a>: registrar la entrega de un equipo disponible. Un equipo no puede tener dos préstamos activos.</li>
+            <li><a href="devoluciones.php">Devoluciones</a>: registrar la devolución de un préstamo pendiente o vencido.</li>
+            <li><a href="usuarios.php">Usuarios</a>: registrar, editar, activar y desactivar a las personas que operan el sistema.</li>
+            <li><a href="historial.php">Historial</a>: consultar los préstamos vencidos y el historial por equipo o por solicitante.</li>
         </ul>
     </main>
 

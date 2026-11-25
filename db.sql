@@ -1,8 +1,9 @@
-CREATE DATABASE IF NOT EXISTS db_inventario2
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE db_inventario2;
+-- Sistema de Control de Prestamos de Equipo Tecnologico
+-- Script DDL: crea las cuatro tablas del sistema.
+--
+-- Este script NO crea ni selecciona una base de datos.
+-- Debe ejecutarse sobre la base asignada, por ejemplo:
+--   mariadb -u usrdb-01 -p db_inventario < db.sql
 
 -- 1. Inventario. Cada equipo tiene un codigo institucional unico.
 CREATE TABLE Equipo (
@@ -20,7 +21,7 @@ CREATE TABLE Equipo (
     CHECK (condicion IN ('bueno', 'regular', 'danado')),
   CONSTRAINT chk_equipo_estado
     CHECK (estado IN ('disponible', 'prestado', 'mantenimiento', 'baja'))
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. Solicitantes. id_solicitante es su numero institucional o de empleado.
 CREATE TABLE Solicitante (
@@ -28,7 +29,7 @@ CREATE TABLE Solicitante (
   nombre VARCHAR(120) NOT NULL,
   departamento VARCHAR(100) NOT NULL,
   PRIMARY KEY (id_solicitante)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3. Personal que opera o consulta la aplicacion.
 CREATE TABLE Usuario (
@@ -42,7 +43,7 @@ CREATE TABLE Usuario (
   UNIQUE KEY uq_usuario_login (usuario_login),
   CONSTRAINT chk_usuario_rol
     CHECK (rol IN ('administrador', 'consulta'))
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Historial de prestamos y devoluciones.
 CREATE TABLE Historial_Prestamo_Devolucion (
@@ -83,4 +84,4 @@ CREATE TABLE Historial_Prestamo_Devolucion (
       OR
       (fecha_devolucion IS NOT NULL AND condicion_devolucion IS NOT NULL AND id_usuario_recepcion IS NOT NULL)
     )
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
