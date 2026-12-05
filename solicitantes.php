@@ -12,8 +12,8 @@ function validar_solicitante($nombre, $departamento)
     if ($nombre === '' || $departamento === '') {
         return 'vacios';
     }
-    // Tamanos maximos de las columnas VARCHAR en db.sql.
-    if (mb_strlen($nombre) > 120 || mb_strlen($departamento) > 100) {
+    // Tamanos maximos de las columnas VARCHAR en base_datos.sql.
+    if (!cabe_en_varchar($nombre, 120) || !cabe_en_varchar($departamento, 100)) {
         return 'largo';
     }
     return '';
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: solicitantes.php?error=vacios');
             exit;
         }
-        if (mb_strlen($id_solicitante) > 30) {
+        if (!cabe_en_varchar($id_solicitante, 30)) {
             header('Location: solicitantes.php?error=largo');
             exit;
         }
@@ -124,7 +124,7 @@ $mensajes_ok = [
 ];
 $mensajes_error = [
     'vacios'    => 'Todos los campos son obligatorios.',
-    'largo'     => 'Algún dato es demasiado largo. Máximo: número 30 caracteres, nombre 120, departamento 100.',
+    'largo'     => 'Algún dato contiene texto UTF-8 inválido o supera el límite. Máximo: número 30 caracteres, nombre 120, departamento 100.',
     'duplicado' => 'Ya existe un solicitante con ese número institucional.',
     'guardar'   => 'No fue posible guardar la información. Intente de nuevo.',
     'noexiste'  => 'El solicitante solicitado no existe.',

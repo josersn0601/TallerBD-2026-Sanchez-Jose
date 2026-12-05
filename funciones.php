@@ -11,12 +11,28 @@ function leer_texto($datos, $nombre)
     return is_string($valor) ? trim($valor) : '';
 }
 
+// Cuenta puntos de código UTF-8, incluidos los saltos de línea.
+// PCRE forma parte de PHP. Devuelve false si el texto no es UTF-8 válido.
+function longitud_utf8($texto)
+{
+    return preg_match_all('/./su', $texto);
+}
+
+function cabe_en_varchar($texto, $maximo)
+{
+    $longitud = longitud_utf8($texto);
+    return $longitud !== false && $longitud <= $maximo;
+}
+
 // Convierte la fecha de un campo datetime-local ('2026-11-25T10:30')
 // al formato de MariaDB ('2026-11-25 10:30:00').
 // Devuelve null si el texto no es una fecha valida.
 // (Se usa en prestamos.php y devoluciones.php.)
 function convertir_fecha($texto)
 {
+    if (str_contains($texto, "\0")) {
+        return null;
+    }
     $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $texto);
     // Si la fecha no existe (por ejemplo 31 de febrero), PHP la "corrige"
     // a otro dia; al volver a darle formato ya no coincide con el texto.

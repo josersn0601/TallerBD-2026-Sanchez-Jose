@@ -1,167 +1,83 @@
-# TallerBD-2026-Sanchez-Jose
+# Control de Préstamos de Equipos
 
-## Proyecto Integrador — Taller de Bases de Datos
+Proyecto integrador de Taller de Bases de Datos. Administra equipos tecnológicos, solicitantes, préstamos y devoluciones. Cada devolución completa el mismo folio del préstamo e identifica a quien entregó y a quien recibió el equipo.
 
-**Proyecto:** Sistema de Control de Préstamos de Equipo Tecnológico
-**Avance:** Integración de PHP con MariaDB (27 de noviembre de 2026)
-**Base de datos en la máquina virtual oficial:** `db_inventario`
+## Tecnologías y archivos
 
----
+El entorno de referencia es Debian 13 con Apache y PHP 8.4 operativos, acceso a MariaDB, `mysqli` con el controlador `mysqlnd` y sesiones PHP habilitadas para confirmar el borrado de equipos. La validación UTF-8 usa PCRE, incluido en PHP. Publica en el entorno asignado con esos componentes ya disponibles, sin instalar paquetes ni cambiar servicios. La interfaz usa HTML, CSS y confirmaciones de JavaScript.
 
-## 1. Descripción
-
-Aplicación web para administrar el inventario, los préstamos y las devoluciones de los equipos tecnológicos de una institución.
-
-Cada equipo se identifica por su código de inventario. Cada préstamo queda ligado al equipo, a la persona que lo solicita y al usuario que lo registra. Al devolver el equipo se completa el mismo registro, así que el historial nunca se pierde.
-
-## 2. Tecnologías utilizadas
-
-| Componente | Tecnología |
+| Archivos | Función |
 |---|---|
-| Sistema operativo del servidor | Debian 13 (Linux) |
-| Servidor web | Apache |
-| Lenguaje | PHP 8.4, con la extensión `mysqli` |
-| Gestor de bases de datos | MariaDB 11.8 |
-| Interfaz | HTML y CSS, más una línea de JavaScript (`confirm()`) para confirmar acciones |
-| Control de versiones | Git y GitHub |
+| `index.php`, `encabezado.php`, `estilos.css` | Inicio, navegación y presentación |
+| `equipos.php` | Alta, consulta, edición, baja y eliminación de equipos de baja sin historial |
+| `solicitantes.php` | Alta, consulta y edición. El identificador institucional se conserva |
+| `usuarios.php` | Alta, consulta, edición, cambio de contraseña, activación y desactivación. Guarda hashes y protege al último administrador activo |
+| `prestamos.php`, `devoluciones.php` | Registro y consulta de préstamos y devoluciones |
+| `historial.php` | Préstamos vencidos e historial filtrado por equipo y solicitante |
+| `conexion.php`, `config.php`, `funciones.php` | Conexión, datos de conexión y utilidades |
+| `base_datos.sql` | Script de instalación con esquema y datos de ejemplo |
+| `manual_instalacion.pdf` | Manual de instalación de tres páginas |
 
-No se utilizan frameworks ni bibliotecas externas.
+## Instalación
 
-## 3. Módulos implementados
-
-| Página | Qué permite hacer |
-|---|---|
-| `index.php` | Página de inicio con enlaces a los módulos |
-| `equipos.php` | Registrar, consultar y editar equipos, y **darlos de baja** (cambia el estado a `baja`; no se borran) |
-| `solicitantes.php` | Registrar, consultar y editar solicitantes. El número institucional no se puede modificar |
-| `usuarios.php` | Registrar usuarios (con contraseña cifrada), editarlos, cambiar su contraseña y activarlos o desactivarlos |
-| `prestamos.php` | Registrar préstamos de equipos disponibles y consultar todos los préstamos con su estado |
-| `devoluciones.php` | Registrar la devolución de préstamos pendientes o vencidos, y consultar las devoluciones |
-| `historial.php` | Consultar los **préstamos vencidos** y el **historial** completo, filtrado por equipo o por solicitante |
-
-Archivos de apoyo:
-
-| Archivo | Función |
-|---|---|
-| `encabezado.php` | Menú de navegación compartido por todas las páginas |
-| `conexion.php` | Abre la conexión con MariaDB (`mysqli`) usando los datos de `config.php` |
-| `funciones.php` | Funciones comunes: `leer_texto()`, `convertir_fecha()` y `leer_ahora()` |
-| `config.php` | Datos de conexión de la máquina virtual oficial (servidor, base, usuario y contraseña de MariaDB). **Se incluye en el repositorio** para la evaluación |
-| `config.ejemplo.php` | Plantilla para instalar el sistema en otro servidor, **sin contraseñas reales** |
-| `estilos.css` | Estilos sencillos, incluido el menú para celulares |
-| `db.sql` | Script que crea las cuatro tablas |
-
-## 4. Estructura de la base de datos
-
-El archivo [`db.sql`](db.sql) crea cuatro tablas con `ENGINE=InnoDB` y `utf8mb4`.
-
-### Equipo
-
-- `id_equipo`: clave primaria autonumérica (identificador interno).
-- `id_inventario`: código institucional, **único**.
-- `descripcion`, `categoria`, `marca`, `modelo`.
-- `condicion`: `bueno`, `regular` o `danado`.
-- `estado`: `disponible`, `prestado`, `mantenimiento` o `baja`. Su valor inicial es `disponible`.
-
-### Solicitante
-
-- `id_solicitante`: clave primaria (número institucional o de empleado).
-- `nombre` y `departamento`.
-
-### Usuario
-
-- `id_usuario`: clave primaria autonumérica.
-- `nombre` y `usuario_login` (este último es **único**).
-- `password_hash`: el *hash* de la contraseña (nunca la contraseña).
-- `rol`: `administrador` o `consulta`.
-- `activo`: 1 = activo, 0 = desactivado.
-
-### Historial_Prestamo_Devolucion
-
-Cada fila es **un préstamo**. Al devolver el equipo, se completa esa misma fila.
-
-- `id_historial`: clave primaria autonumérica (es el **folio**).
-- `id_equipo`, `id_solicitante`, `id_usuario`: equipo, solicitante y usuario que entregó.
-- `fecha_prestamo`, `fecha_prev_dev`, `condicion_prestamo`: datos del préstamo.
-- `fecha_devolucion`, `condicion_devolucion`, `id_usuario_recepcion`: datos de la devolución. Valen `NULL` mientras el equipo no se devuelve.
-
-### Relaciones e integridad
-
-- Relaciones **1:N** desde `Equipo`, `Solicitante` y `Usuario` hacia el historial. Hay cuatro claves foráneas, dos de ellas hacia `Usuario` (quien entrega y quien recibe).
-- `CHECK` para condiciones, estados, roles y orden de las fechas. También exige que los tres datos de la devolución se registren juntos.
-- `UNIQUE` para códigos de inventario y nombres de usuario.
-- Como las claves foráneas no tienen `ON DELETE`, MariaDB **impide borrar** registros que ya tienen historial. Por eso el sistema nunca borra: da de baja o desactiva.
-
-## 5. Funcionamiento general
-
-### Patrón de cada página
-
-1. `require 'conexion.php'` abre la conexión.
-2. Si llegó un formulario (POST), PHP lee los datos, los **valida** y ejecuta una **consulta preparada** (`prepare` + `bind_param`).
-3. Después de guardar, la página **redirige** a sí misma con un código de mensaje (patrón POST → Redirect → GET). Así, si se presiona F5, el registro no se duplica.
-4. Se consultan los datos (`SELECT`) y se dibujan con un ciclo `while`. Todo texto que viene de la base se muestra con `htmlspecialchars()`.
-
-### Reglas importantes
-
-- **Préstamos sin duplicados:** el préstamo se registra dentro de una **transacción**. Primero se bloquea el equipo con `SELECT ... FOR UPDATE` y se comprueba que esté `disponible` y que no tenga un préstamo activo. Después se guarda el préstamo y el equipo pasa a `prestado`. Si dos personas prestan el mismo equipo al mismo tiempo, la segunda espera y luego recibe un error.
-- **Devoluciones:** también dentro de una transacción. Se completa la fila del préstamo (fecha, condición y usuario que recibe) y el equipo vuelve a `disponible`, o pasa a **`mantenimiento`** si se devolvió `danado`. Un préstamo no se puede devolver dos veces.
-- **Estados de un préstamo:** se calculan en MariaDB con `CASE`.
-  - **Devuelto:** tiene `fecha_devolucion`.
-  - **Vencido:** no se ha devuelto y su `fecha_prev_dev` ya pasó.
-  - **Pendiente:** en los demás casos.
-- **Un solo reloj:** en el servidor, PHP está en UTC y MariaDB en hora de México. Por eso todas las fechas y horas "actuales" se toman de `NOW()` de MariaDB.
-- **Contraseñas:** se guardan con `password_hash()`. Ninguna consulta de la interfaz lee el hash.
-- **Último administrador:** no se puede desactivar ni quitar el rol al último administrador activo.
-- **Validación en el servidor:** todo lo que llega del navegador se valida en PHP (campos obligatorios, longitudes según `db.sql`, listas de valores permitidos y fechas). Las restricciones del HTML (`required`, `readonly`, `max`) son solo una ayuda para el usuario.
-
-## 6. Instalación y ejecución
-
-### 6.1 Crear las tablas
-
-En la máquina virtual oficial, la base `db_inventario` ya existe, y el usuario de MariaDB tiene permisos sobre ella. `db.sql` **no crea ni selecciona** ninguna base: se ejecuta sobre la base que se indique.
-
-```bash
-mariadb -u usrdb-01 -p db_inventario < db.sql
-```
-
-La contraseña se escribe cuando aparece `Enter password:`, nunca dentro del comando.
-
-Para comprobar el resultado:
-
-```bash
-mariadb -u usrdb-01 -p db_inventario -e "SHOW TABLES;"
-```
-
-Deben aparecer `Equipo`, `Historial_Prestamo_Devolucion`, `Solicitante` y `Usuario`.
-
-> Si las tablas ya existen, el script se detiene con el error "Table already exists" y no borra nada. No lo vuelvas a ejecutar sobre una base que ya tiene datos.
-
-### 6.2 Configurar la conexión
-
-- **En la máquina virtual oficial:** no hay que hacer nada. `config.php` ya contiene la conexión (`localhost`, `db_inventario`, `usrdb-01` y su contraseña).
-- **En otro servidor:** editar las 4 variables de `config.php` con los datos de ese servidor. También se puede partir de `config.ejemplo.php`, copiándolo con el nombre `config.php`.
-
-### 6.3 Publicar los archivos
-
-1. Con FileZilla, subir los archivos `.php` y `estilos.css` a la carpeta del proyecto en el servidor (`/control-equipos`).
-2. Revisar la sintaxis en Debian, dentro de esa carpeta:
+1. Pide al administrador una base vacía y aislada, por ejemplo `control_equipos_prueba`. La cuenta de importación necesita permisos para crear tablas, rutinas y triggers, además de ejecutar los ejemplos DML. Importa desde una terminal Debian:
 
    ```bash
-   for f in *.php; do php -l "$f"; done
+   read -r -p 'Usuario MariaDB para importar: ' usuario_db
+   mariadb -u "$usuario_db" -p control_equipos_prueba < base_datos.sql
+   mariadb -u "$usuario_db" -p control_equipos_prueba -e "SHOW TABLES; SHOW TRIGGERS;"
    ```
 
-3. Abrir en el navegador `http://<IP-del-servidor>/control-equipos/`.
+   Selecciona siempre la base aislada para este script. `db_inventario` es la base de prácticas existente. Una segunda importación conserva las filas de ejemplo y las definiciones existentes. El script sirve para reconstrucción y demostración en la base aislada.
 
-### 6.4 Orden recomendado para el primer uso
+2. Completa `password` en `config.php` con la contraseña asignada y verifica `servidor`, `nombre` y `usuario`. Para usar la base aislada del paso anterior, cambia `nombre` en tu copia de pruebas. La cuenta de MariaDB de la aplicación necesita `SELECT`, `INSERT` y `UPDATE` para operar, y `DELETE` sobre `Equipo` para el borrado físico.
+3. Coloca los PHP de la aplicación y `estilos.css` en la carpeta pública asignada, por ejemplo `/var/www/html/control-equipos`. Publica `config.php` junto a `conexion.php`. Conserva `base_datos.sql` y el manual fuera de la raíz web. Comprueba la sintaxis y abre la aplicación.
 
-1. Registrar al menos un **usuario administrador** (`usuarios.php`).
-2. Registrar **equipos** y **solicitantes**.
-3. Registrar un **préstamo**.
-4. Registrar su **devolución**.
-5. Consultar el **historial**.
+   ```bash
+   php -v
+   php -m | grep -E '^(mysqli|mysqlnd|session)$'
+   for f in *.php; do php -l "$f" || exit 1; done
+   php -n -r 'require "funciones.php"; if (extension_loaded("mbstring") || longitud_utf8("áñ😀") !== 3 || !cabe_en_varchar(str_repeat("é", 80), 80) || cabe_en_varchar(str_repeat("é", 81), 80) || cabe_en_varchar("\xFF", 80)) exit(1); echo "UTF-8 OK\n";'
+   ```
 
-## 7. Limitaciones conocidas y pendientes
+   Abre `http://IP-DEL-SERVIDOR/control-equipos/` para comprobar también el PHP que atiende las solicitudes web. En tu base de pruebas, guarda un equipo con una marca de 80 letras acentuadas y verifica que una de 81 se rechace. En Solicitantes y Usuarios, registra nombres con acentos. Para probar la contraseña, usa siete y después ocho caracteres acentuados con sus respectivas confirmaciones. El mínimo es de ocho caracteres y bcrypt admite hasta 72 bytes. Registra un administrador activo antes de prestar un equipo. El usuario ficticio del historial está inactivo.
 
-- Todavía **no hay inicio de sesión**: cualquier persona que abra la página puede usarla. Los roles (`administrador` / `consulta`) ya se guardan, para usarlos cuando se agregue el login con `password_verify()`.
-- Cuando un formulario tiene un error, los datos escritos se pierden al redirigir, y hay que volver a escribirlos.
-- Pendientes para etapas posteriores del proyecto: control de acceso, los dos roles propios de MariaDB, un procedimiento almacenado, una función y un trigger.
+## Datos y operaciones
+
+`Equipo`, `Solicitante` y `Usuario` tienen una relación de uno a muchos con `Historial_Prestamo_Devolucion`. El historial referencia dos veces a `Usuario`. Las tablas InnoDB usan claves primarias, claves foráneas, `NOT NULL`, valores únicos de inventario y de login, y `CHECK` para estados, roles, condiciones y fechas.
+
+Los módulos usan `SELECT` para listas, búsquedas y filtros, e `INSERT` y `UPDATE` para altas y cambios. El historial y los listados de préstamos y devoluciones usan `JOIN`. Los préstamos bloquean la fila del equipo y rechazan préstamos activos y fechas anteriores a su última devolución. Las devoluciones completan la fila del historial y dejan el equipo disponible o en mantenimiento si se devolvió dañado. Cada operación confirma ambos cambios juntos.
+
+Para probar `DELETE` en la base aislada, registra un equipo temporal, elige **Dar de baja** y después **Eliminar**. La consulta preparada solo elimina equipos de baja sin filas en el historial. Las claves foráneas protegen las referencias y el servidor valida el token del formulario. Para retirar un equipo con préstamos previos, usa la baja lógica después de que se devuelva.
+
+## Rutinas, trigger y transacciones
+
+Abre el cliente con `mariadb -u "$usuario_db" -p control_equipos_prueba` y ejecuta:
+
+```sql
+CALL consultar_historial_equipo('DEMO-EQUIPO-01');
+SELECT dias_retraso_prestamo('2026-01-11 09:00:00', NULL, '2026-01-12 09:00:00');
+```
+
+El procedimiento debe mostrar el préstamo ficticio devuelto con un día completo de retraso. La función devuelve un entero de días completos, con mínimo cero. Ambas rutinas son de consulta y las páginas PHP pueden seguir usando su SQL actual.
+
+Para probar el trigger, ejecuta por separado estas sentencias en la misma sesión interactiva. El `UPDATE` debe emitir SQLSTATE `45000` y el préstamo debe seguir devuelto.
+
+```sql
+START TRANSACTION;
+UPDATE Historial_Prestamo_Devolucion h
+JOIN Equipo e ON e.id_equipo = h.id_equipo
+SET h.fecha_devolucion = NULL, h.condicion_devolucion = NULL,
+    h.id_usuario_recepcion = NULL
+WHERE e.id_inventario = 'DEMO-EQUIPO-01' AND h.fecha_prestamo = '2026-01-10 09:00:00';
+ROLLBACK;
+CALL consultar_historial_equipo('DEMO-EQUIPO-01');
+```
+
+Al importar, el bloque de `COMMIT` debe mostrar una fila eliminada y cero filas restantes para su equipo temporal. El bloque de `ROLLBACK` debe mostrar una fila antes de deshacer el cambio y cero después. Las secuencias autonuméricas pueden avanzar aunque las filas temporales desaparezcan.
+
+## Limitaciones conocidas
+
+- El sitio carece de inicio de sesión y autorización por rol. Úsalo en el entorno de prácticas con acceso limitado.
+- Los formularios que redirigen tras un error pueden requerir volver a introducir datos.
+- Mantén `password` vacío en cualquier versión de `config.php` que guardes en Git. Versiones anteriores de Git aún pueden contener las credenciales que se habían guardado en `config.php`.

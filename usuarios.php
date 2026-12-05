@@ -5,7 +5,7 @@ require 'funciones.php';
 
 // ---------- LISTAS DE VALORES PERMITIDOS ----------
 
-// Roles permitidos (igual que el CHECK chk_usuario_rol de db.sql).
+// Roles permitidos (igual que el CHECK chk_usuario_rol de base_datos.sql).
 $nombres_rol = [
     'administrador' => 'Administrador',
     'consulta'      => 'Consulta',
@@ -29,8 +29,8 @@ function validar_usuario($nombre, $usuario_login, $rol, $nombres_rol)
     if ($nombre === '' || $usuario_login === '') {
         return 'vacios';
     }
-    // Tamanos maximos de las columnas VARCHAR en db.sql.
-    if (mb_strlen($nombre) > 120 || mb_strlen($usuario_login) > 80) {
+    // Tamanos maximos de las columnas VARCHAR en base_datos.sql.
+    if (!cabe_en_varchar($nombre, 120) || !cabe_en_varchar($usuario_login, 80)) {
         return 'largo';
     }
     // Solo letras sin acentos, numeros, punto, guion y guion bajo.
@@ -47,12 +47,14 @@ function validar_usuario($nombre, $usuario_login, $rol, $nombres_rol)
 // Devuelve un codigo de error, o '' si todo es correcto.
 function validar_password($password, $confirmacion)
 {
-    // Minimo 8 CARACTERES (mb_strlen cuenta caracteres).
-    if (mb_strlen($password) < 8) {
+    $longitud = longitud_utf8($password);
+    if ($longitud === false || str_contains($password, "\0")) {
+        return 'password_invalida';
+    }
+    if ($longitud < 8) {
         return 'password_corta';
     }
-    // Maximo 72 BYTES: el algoritmo bcrypt ignora lo que sobra
-    // (strlen cuenta bytes).
+    // bcrypt admite como máximo 72 bytes. strlen mide bytes.
     if (strlen($password) > 72) {
         return 'password_larga';
     }
@@ -292,10 +294,11 @@ $mensajes_ok = [
 ];
 $mensajes_error = [
     'vacios'            => 'Todos los campos son obligatorios.',
-    'largo'             => 'Algún dato es demasiado largo. Máximo: nombre 120 caracteres, nombre de usuario 80.',
+    'largo'             => 'Algún dato contiene texto UTF-8 inválido o supera el límite. Máximo: nombre 120 caracteres, nombre de usuario 80.',
     'login'             => 'El nombre de usuario solo puede tener letras sin acentos, números, punto (.), guion (-) y guion bajo (_), sin espacios.',
     'rol'               => 'El rol seleccionado no es válido.',
     'password_corta'    => 'La contraseña debe tener al menos 8 caracteres.',
+    'password_invalida' => 'La contraseña debe ser texto UTF-8 válido sin bytes nulos.',
     'password_larga'    => 'La contraseña es demasiado larga (máximo 72 bytes).',
     'password_distinta' => 'La contraseña y su confirmación no coinciden.',
     'duplicado'         => 'Ya existe un usuario con ese nombre de usuario.',

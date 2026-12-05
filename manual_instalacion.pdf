@@ -1,0 +1,159 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 3 /Kids [6 0 R 8 0 R 10 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 7 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 3180 >>
+stream
+BT /F2 25 Tf 53 787.00 Td (Manual de instalaci\363n) Tj ET
+BT /F1 10.5 Tf 53 741.25 Td (Control de Pr\351stamos de Equipos) Tj ET
+BT /F1 10.5 Tf 53 727.08 Td (Taller de Bases de Datos \267 Entrega final \267 4 de diciembre de 2026) Tj ET
+BT /F2 18 Tf 53 703.90 Td (1. Preparar la base de datos) Tj ET
+BT /F2 12 Tf 53 669.60 Td (Requisitos) Tj ET
+BT /F1 10.5 Tf 64 648.40 Td (\225 Debian 13 con Apache y PHP 8.4 operativos. Usa los componentes disponibles) Tj ET
+BT /F1 10.5 Tf 64 634.23 Td (en el servidor asignado, sin instalar paquetes ni cambiar servicios.) Tj ET
+BT /F1 10.5 Tf 64 615.05 Td (\225 PHP con mysqli y el controlador mysqlnd. Las sesiones permiten confirmar) Tj ET
+BT /F1 10.5 Tf 64 600.88 Td (el borrado de equipos. Para validar UTF-8 se usa PCRE, incluido en PHP.) Tj ET
+BT /F1 10.5 Tf 64 581.70 Td (\225 Servidor y cliente MariaDB, base aislada y cuenta autorizada. Para la) Tj ET
+BT /F1 10.5 Tf 64 567.53 Td (importaci\363n se requieren permisos de creaci\363n de tablas, rutinas y triggers y de) Tj ET
+BT /F1 10.5 Tf 64 553.35 Td (lectura y escritura de datos.) Tj ET
+BT /F1 10.5 Tf 64 534.18 Td (\225 FileZilla Client, acceso de transferencia proporcionado por el administrador y) Tj ET
+BT /F1 10.5 Tf 64 520.00 Td (un navegador.) Tj ET
+BT /F2 12 Tf 53 500.83 Td (Importar el esquema y los datos de ejemplo) Tj ET
+BT /F1 10.5 Tf 53 479.63 Td (Pide al administrador una base vac\355a llamada control_equipos_prueba. Desde la carpeta) Tj ET
+BT /F1 10.5 Tf 53 465.45 Td (que contiene el archivo SQL, ejecuta estos comandos en Debian. Escribe la contrase\361a) Tj ET
+BT /F1 10.5 Tf 53 451.28 Td (de MariaDB cuando el cliente la pida.) Tj ET
+BT /F3 8.5 Tf 53 428.10 Td (read -r -p 'Usuario MariaDB para importar: ' usuario_db) Tj ET
+BT /F3 8.5 Tf 53 416.63 Td (mariadb -u "$usuario_db" -p control_equipos_prueba < base_datos.sql) Tj ET
+BT /F3 8.5 Tf 53 405.15 Td (mariadb -u "$usuario_db" -p control_equipos_prueba -e "SHOW TABLES;") Tj ET
+BT /F1 10.5 Tf 53 383.68 Td (El script utiliza la base indicada en el comando. Mant\351n db_inventario fuera de esta) Tj ET
+BT /F1 10.5 Tf 53 369.50 Td (demostraci\363n. La consulta debe mostrar Equipo, Solicitante, Usuario y) Tj ET
+BT /F1 10.5 Tf 53 355.33 Td (Historial_Prestamo_Devolucion. Durante la importaci\363n se muestran los resultados de) Tj ET
+BT /F1 10.5 Tf 53 341.15 Td (las transacciones de ejemplo.) Tj ET
+BT /F2 12 Tf 53 317.98 Td (Configurar la conexi\363n de PHP) Tj ET
+BT /F1 10.5 Tf 53 296.78 Td (Completa password en config.php con la contrase\361a asignada.) Tj ET
+BT /F1 10.5 Tf 53 282.60 Td (Verifica servidor, nombre y usuario. Para usar la base aislada del paso anterior,) Tj ET
+BT /F1 10.5 Tf 53 268.43 Td (cambia nombre en tu copia de pruebas.) Tj ET
+BT /F1 10.5 Tf 53 216.90 Td (Mant\351n password vac\355o en las versiones guardadas en Git. La cuenta de ejecuci\363n) Tj ET
+BT /F1 10.5 Tf 53 202.73 Td (necesita permisos de lectura, inserci\363n y actualizaci\363n, adem\341s del permiso de) Tj ET
+BT /F1 10.5 Tf 53 188.55 Td (eliminaci\363n sobre Equipo para usar ese bot\363n.) Tj ET
+BT /F1 9 Tf 53 33.00 Td (Control de Pr\351stamos de Equipos) Tj ET
+BT /F1 9 Tf 510 33.00 Td (1 / 3) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 9 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> >>
+endobj
+9 0 obj
+<< /Length 2852 >>
+stream
+BT /F2 18 Tf 53 787.00 Td (2. Publicar y abrir la aplicaci\363n) Tj ET
+BT /F2 12 Tf 53 752.70 Td (Transferir con FileZilla) Tj ET
+BT /F1 10.5 Tf 64 731.50 Td (1. Abre Archivo \233 Gestor de sitios \233 Nuevo sitio. Introduce la direcci\363n del) Tj ET
+BT /F1 10.5 Tf 64 717.33 Td (servidor, el puerto y la cuenta de transferencia proporcionados por el) Tj ET
+BT /F1 10.5 Tf 64 703.15 Td (administrador.) Tj ET
+BT /F1 10.5 Tf 64 683.98 Td (2. Para FTP con cifrado, selecciona FTP y Requerir FTP expl\355cito sobre TLS si el) Tj ET
+BT /F1 10.5 Tf 64 669.80 Td (servidor ofrece FTPS expl\355cito. Si la cuenta asignada es SSH, elige SFTP.) Tj ET
+BT /F1 10.5 Tf 64 655.63 Td (Verifica el certificado o la huella con el administrador si el cliente los) Tj ET
+BT /F1 10.5 Tf 64 641.45 Td (solicita.) Tj ET
+BT /F1 10.5 Tf 64 622.28 Td (3. En el panel local, abre el proyecto. En el panel remoto, abre la carpeta de) Tj ET
+BT /F1 10.5 Tf 64 608.10 Td (publicaci\363n asignada. Sube index.php, encabezado.php, conexion.php, config.php,) Tj ET
+BT /F1 10.5 Tf 64 593.93 Td (funciones.php, los seis m\363dulos PHP y estilos.css. Mant\351n los scripts SQL, el) Tj ET
+BT /F1 10.5 Tf 64 579.75 Td (manual fuera de la carpeta p\372blica.) Tj ET
+BT /F1 10.5 Tf 64 560.58 Td (4. Comprueba la pesta\361a de transferencias fallidas y verifica que est\351n todos) Tj ET
+BT /F1 10.5 Tf 64 546.40 Td (los archivos de la aplicaci\363n.) Tj ET
+BT /F2 12 Tf 53 527.23 Td (Comprobar Apache y PHP) Tj ET
+BT /F1 10.5 Tf 53 506.03 Td (En una instalaci\363n de Apache con ra\355z web /var/www/html, la aplicaci\363n puede quedar en) Tj ET
+BT /F1 10.5 Tf 53 491.85 Td (/var/www/html/control-equipos. Si FileZilla solo accede a una carpeta de) Tj ET
+BT /F1 10.5 Tf 53 477.68 Td (transferencia, el administrador debe colocar los archivos en la ruta publicada y) Tj ET
+BT /F1 10.5 Tf 53 463.50 Td (verificar que Apache pueda leerlos.) Tj ET
+BT /F3 8.5 Tf 53 440.33 Td (systemctl is-active apache2) Tj ET
+BT /F3 8.5 Tf 53 428.85 Td (php -v && php -m | grep -E '^\050mysqli|mysqlnd|session\051$') Tj ET
+BT /F3 8.5 Tf 53 417.38 Td (cd /var/www/html/control-equipos) Tj ET
+BT /F3 8.5 Tf 53 405.90 Td (for f in *.php; do php -l "$f" || exit 1; done) Tj ET
+BT /F1 10.5 Tf 53 384.43 Td (Abre http://IP-DEL-SERVIDOR/control-equipos/, o la URL HTTPS asignada.) Tj ET
+BT /F1 10.5 Tf 53 370.25 Td (Si conectaste la base de pruebas, verifica que Equipos liste DEMO-EQUIPO-01.) Tj ET
+BT /F1 10.5 Tf 53 356.08 Td (Si aparece un error de conexi\363n, revisa los datos de config.php y consulta el) Tj ET
+BT /F1 10.5 Tf 53 341.90 Td (registro de errores de Apache. La aplicaci\363n carece de inicio de sesi\363n.) Tj ET
+BT /F1 10.5 Tf 53 327.73 Td (Usa un entorno limitado a la pr\341ctica.) Tj ET
+BT /F1 9 Tf 53 33.00 Td (Control de Pr\351stamos de Equipos) Tj ET
+BT /F1 9 Tf 510 33.00 Td (2 / 3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 11 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> >>
+endobj
+11 0 obj
+<< /Length 3261 >>
+stream
+BT /F2 18 Tf 53 787.00 Td (3. Usar y verificar el sistema) Tj ET
+BT /F1 10.5 Tf 64 752.70 Td (1. En Usuarios, registra un administrador activo. Edita su nombre y confirma el) Tj ET
+BT /F1 10.5 Tf 64 738.53 Td (cambio en la lista. El operador ficticio del historial est\341 inactivo.) Tj ET
+BT /F1 10.5 Tf 64 719.35 Td (2. En Equipos, guarda una marca de 80 letras acentuadas y comprueba que una) Tj ET
+BT /F1 10.5 Tf 64 705.18 Td (de 81 se rechace. En Solicitantes, registra y comprueba un nombre con acentos.) Tj ET
+BT /F1 10.5 Tf 64 686.00 Td (3. En Pr\351stamos, selecciona el equipo, solicitante y usuario activo. Usa una) Tj ET
+BT /F1 10.5 Tf 64 671.83 Td (fecha real hasta el momento actual y una fecha prevista igual o posterior. El) Tj ET
+BT /F1 10.5 Tf 64 657.65 Td (equipo pasa a prestado y desaparece de la lista de disponibles. Para comprobar) Tj ET
+BT /F1 10.5 Tf 64 643.48 Td (el rechazo de un duplicado, prepara dos formularios antes del primer env\355o y) Tj ET
+BT /F1 10.5 Tf 64 629.30 Td (remite el segundo despu\351s.) Tj ET
+BT /F1 10.5 Tf 64 610.13 Td (4. En Devoluciones, completa el folio con fecha, condici\363n y usuario de) Tj ET
+BT /F1 10.5 Tf 64 595.95 Td (recepci\363n. Si el equipo se entrega da\361ado, queda en mantenimiento. Para) Tj ET
+BT /F1 10.5 Tf 64 581.78 Td (verificar el solapamiento, devuelve un equipo en buen estado con fecha posterior) Tj ET
+BT /F1 10.5 Tf 64 567.60 Td (a la de entrega y luego intenta prestarlo con una fecha anterior a esa) Tj ET
+BT /F1 10.5 Tf 64 553.43 Td (devoluci\363n.) Tj ET
+BT /F1 10.5 Tf 64 534.25 Td (5. En Historial, filtra por equipo y solicitante. Para demostrar un borrado) Tj ET
+BT /F1 10.5 Tf 64 520.08 Td (seguro, registra otro equipo temporal, elige Dar de baja y luego Eliminar. Un) Tj ET
+BT /F1 10.5 Tf 64 505.90 Td (equipo que ya tiene historial se conserva aunque est\351 de baja.) Tj ET
+BT /F2 12 Tf 53 486.73 Td (Consultar MariaDB) Tj ET
+BT /F3 8.5 Tf 53 465.53 Td (mariadb -u "$usuario_db" -p control_equipos_prueba) Tj ET
+BT /F3 8.5 Tf 53 454.05 Td (SHOW TABLES;) Tj ET
+BT /F3 8.5 Tf 53 442.58 Td (SHOW TRIGGERS;) Tj ET
+BT /F3 8.5 Tf 53 431.10 Td (SELECT id_inventario, estado FROM Equipo ORDER BY id_inventario;) Tj ET
+BT /F3 8.5 Tf 53 419.63 Td (SELECT id_solicitante, nombre FROM Solicitante;) Tj ET
+BT /F3 8.5 Tf 53 408.15 Td (SELECT usuario_login, rol, activo FROM Usuario;) Tj ET
+BT /F3 8.5 Tf 53 396.68 Td (CALL consultar_historial_equipo\050'DEMO-EQUIPO-01'\051;) Tj ET
+BT /F3 8.5 Tf 53 385.20 Td (SELECT dias_retraso_prestamo\050'2026-01-11 09:00:00', NULL,) Tj ET
+BT /F3 8.5 Tf 53 373.73 Td (                            '2026-01-12 09:00:00'\051;) Tj ET
+BT /F1 10.5 Tf 53 352.25 Td (El procedimiento debe mostrar el pr\351stamo ficticio devuelto y la funci\363n debe devolver) Tj ET
+BT /F1 10.5 Tf 53 338.08 Td (1. Cambia el c\363digo en el CALL para consultar tu equipo de prueba. El README incluye) Tj ET
+BT /F1 10.5 Tf 53 323.90 Td (la prueba del trigger. En la salida de la importaci\363n, verifica que se elimin\363 una) Tj ET
+BT /F1 10.5 Tf 53 309.73 Td (fila temporal con COMMIT y que ROLLBACK dej\363 el conteo de su equipo temporal en cero.) Tj ET
+BT /F1 9 Tf 53 33.00 Td (Control de Pr\351stamos de Equipos) Tj ET
+BT /F1 9 Tf 510 33.00 Td (3 / 3) Tj ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000000428 00000 n 
+0000000574 00000 n 
+0000003805 00000 n 
+0000003951 00000 n 
+0000006854 00000 n 
+0000007002 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+10315
+%%EOF

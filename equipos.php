@@ -3,6 +3,9 @@
 require 'conexion.php';
 require 'funciones.php';
 
+session_start();
+$_SESSION['token_eliminar_equipo'] ??= bin2hex(random_bytes(32));
+
 // ---------- LISTAS DE VALORES PERMITIDOS ----------
 
 // Texto que se muestra para cada condicion guardada en la base.
@@ -32,11 +35,10 @@ function validar_equipo($id_inventario, $descripcion, $categoria, $marca, $model
         || $marca === '' || $modelo === '') {
         return 'vacios';
     }
-    // Tamanos maximos de cada columna VARCHAR en db.sql.
-    // mb_strlen cuenta caracteres, no bytes.
-    if (mb_strlen($id_inventario) > 30 || mb_strlen($descripcion) > 255
-        || mb_strlen($categoria) > 80 || mb_strlen($marca) > 80
-        || mb_strlen($modelo) > 80) {
+    // Tamanos maximos de cada columna VARCHAR en base_datos.sql.
+    if (!cabe_en_varchar($id_inventario, 30) || !cabe_en_varchar($descripcion, 255)
+        || !cabe_en_varchar($categoria, 80) || !cabe_en_varchar($marca, 80)
+        || !cabe_en_varchar($modelo, 80)) {
         return 'largo';
     }
     if (!isset($nombres_condicion[$condicion])) {
@@ -226,6 +228,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if ($accion === 'eliminar') {
+        if (!hash_equals($_SESSION['token_eliminar_equipo'], leer_texto($_POST, 'token'))) {
+            header('Location: equipos.php?error=confirmacion');
+            exit;
+        }
+
+        try {
+            $consulta = $conexion->prepare(
+                "DELETE FROM Equipo
+                 WHERE id_equipo = ? AND estado = 'baja'
+                   AND NOT EXISTS (
+                       SELECT 1 FROM Historial_Prestamo_Devolucion h
+                       WHERE h.id_equipo = Equipo.id_equipo
+                   )"
+            );
+            $consulta->bind_param('i', $id_equipo);
+            $consulta->execute();
+            if ($consulta->affected_rows === 1) {
+                header('Location: equipos.php?ok=eliminado');
+                exit;
+            }
+
+            $actual = buscar_equipo($conexion, $id_equipo);
+            $error = match ($actual['estado'] ?? null) {
+                null => 'noexiste',
+                'prestado' => 'eliminar_prestado',
+                'baja' => 'con_historial',
+                default => 'requiere_baja',
+            };
+        } catch (mysqli_sql_exception $e) {
+            $error = 'guardar';
+            if ($e->getCode() === 1451) {
+                $error = 'con_historial';
+            } else {
+                error_log('Control de Equipos: error al eliminar equipo (' . $e->getCode() . ').');
+            }
+        }
+        header('Location: equipos.php?error=' . $error);
+        exit;
+    }
+
     // ===== Accion desconocida (por ejemplo, alterada con F12) =====
     header('Location: equipos.php?error=accion');
     exit;
@@ -236,10 +279,11 @@ $mensajes_ok = [
     'registrado'  => 'Equipo registrado correctamente.',
     'actualizado' => 'Equipo actualizado correctamente.',
     'baja'        => 'El equipo fue dado de baja. Su historial se conserva.',
+    'eliminado'   => 'El equipo fue eliminado del inventario.',
 ];
 $mensajes_error = [
     'vacios'         => 'Todos los campos son obligatorios.',
-    'largo'          => 'Algún dato es demasiado largo. Máximo: código 30 caracteres, descripción 255; categoría, marca y modelo 80.',
+    'largo'          => 'Algún dato contiene texto UTF-8 inválido o supera el límite. Máximo: código 30 caracteres, descripción 255; categoría, marca y modelo 80.',
     'condicion'      => 'La condición seleccionada no es válida.',
     'estado'         => 'El estado seleccionado no es válido.',
     'duplicado'      => 'Ya existe un equipo con ese código de inventario.',
@@ -247,6 +291,10 @@ $mensajes_error = [
     'noexiste'       => 'El equipo solicitado no existe.',
     'prestado'       => 'No se puede dar de baja un equipo que está prestado.',
     'yabaja'         => 'Ese equipo ya estaba dado de baja.',
+    'confirmacion'   => 'La solicitud de eliminación no es válida. Recargue la página e intente de nuevo.',
+    'eliminar_prestado' => 'No se puede eliminar un equipo que está prestado.',
+    'requiere_baja'  => 'Primero dé de baja el equipo para poder eliminarlo.',
+    'con_historial'  => 'Este equipo tiene historial de préstamos y debe conservarse.',
     'ahora_prestado' => 'No se guardaron los cambios: el equipo acaba de ser prestado. Ahora solo puede editar sus datos descriptivos.',
     'accion'         => 'Acción no válida.',
 ];
@@ -266,9 +314,12 @@ if (isset($_GET['editar'])) {
 
 // ---------- CONSULTA DE EQUIPOS (Etapa 3) ----------
 // Consulta de todos los equipos, ordenados por codigo de inventario.
-$sql = 'SELECT id_equipo, id_inventario, descripcion, categoria,
-               marca, modelo, condicion, estado
-        FROM Equipo
+$sql = 'SELECT e.id_equipo, e.id_inventario, e.descripcion, e.categoria,
+               e.marca, e.modelo, e.condicion, e.estado,
+               EXISTS (
+                   SELECT 1 FROM Historial_Prestamo_Devolucion h WHERE h.id_equipo = e.id_equipo
+               ) AS tiene_historial
+        FROM Equipo e
         ORDER BY id_inventario';
 
 $resultado = $conexion->query($sql);
@@ -441,6 +492,17 @@ $resultado = $conexion->query($sql);
                                             <button type="submit"
                                                     onclick="return confirm('¿Dar de baja este equipo? Su historial se conservará.');">
                                                 Dar de baja
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if ($equipo['estado'] === 'baja' && !(int) $equipo['tiene_historial']): ?>
+                                        <form action="equipos.php" method="post" class="form-accion">
+                                            <input type="hidden" name="accion" value="eliminar">
+                                            <input type="hidden" name="id_equipo" value="<?= (int) $equipo['id_equipo'] ?>">
+                                            <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['token_eliminar_equipo']) ?>">
+                                            <button type="submit"
+                                                    onclick="return confirm('¿Eliminar definitivamente este equipo sin historial?');">
+                                                Eliminar
                                             </button>
                                         </form>
                                     <?php endif; ?>
